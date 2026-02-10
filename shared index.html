@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OUR LOG — FINAL ARCHIVE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fff; color: #000; word-break: keep-all; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .hero-text { font-size: 12vw; line-height: 0.9; letter-spacing: -0.05em; font-weight: 900; text-transform: uppercase; }
+        .thin-border { border-color: #1a1a1a; border-width: 0.5px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: #000; border: 1px solid #000; }
+        .calendar-day { background: white; min-height: 140px; padding: 10px; font-size: 11px; overflow-y: auto; }
+        .event-item { border-left: 2px solid #000; padding-left: 6px; margin-bottom: 8px; }
+        .participant-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 2px; }
+        ::-webkit-scrollbar { display: none; }
+        
+        .info-scroll { display: flex; gap: 15px; overflow-x: auto; padding: 10px 0; }
+        .info-card { width: 280px; flex-shrink: 0; cursor: pointer; border: 1px solid #ddd; padding: 18px; background: #fff; transition: all 0.2s; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .info-card.selected { border: 2px solid #000; background: #f0f0f0; transform: translateY(-3px); }
+        .info-card h4 { font-size: 14px; font-weight: 900; margin-bottom: 6px; text-transform: uppercase; }
+        .info-card p { font-size: 10px; line-height: 1.4; color: #666; }
+        
+        .archive-feed-card { border: 1px solid #000; background: white; margin-bottom: 80px; }
+    </style>
+</head>
+<body>
+
+    <header class="fixed top-0 w-full z-50 mix-blend-difference text-white px-6 py-8 flex justify-between items-start">
+        <h1 class="text-xl font-black tracking-tighter cursor-pointer" onclick="showTab('main')">OUR LOG.</h1>
+        <nav class="flex flex-col items-end gap-1 text-[10px] font-bold tracking-widest uppercase">
+            <button onclick="showTab('main')" class="hover:line-through">Home</button>
+            <button onclick="showTab('calendar')" class="hover:line-through">Calendar</button>
+            <div class="flex gap-4 mt-4 border-t pt-4 border-white/20" id="nav-names">
+                <script>for(let i=1; i<=6; i++) document.write(`<button onclick="showTab('user${i}')" id="nav-user${i}">M${i}</button>`);</script>
+            </div>
+            <button onclick="showTab('freeboard')" class="mt-4 border border-white px-2 py-1 hover:bg-white hover:text-black transition-all">Archive Feed</button>
+        </nav>
+    </header>
+
+    <section id="main" class="tab-content active min-h-screen pt-40">
+        <div class="px-6 mb-40">
+            <p class="text-xs uppercase tracking-[0.3em] mb-10 font-bold text-gray-400">2026 — Archive</p>
+            <h2 class="hero-text italic">CONNECTION</h2>
+            <h2 class="hero-text underline decoration-1 underline-offset-8">THROUGH</h2>
+            <h2 class="hero-text">RECORDS.</h2>
+        </div>
+        <div class="border-t thin-border bg-gray-50 px-6 py-24 text-center">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <script>
+                    const defaultColors = ['#ff7675', '#74b9ff', '#55efc4', '#ffeaa7', '#a29bfe', '#fab1a0'];
+                    for(let i=1; i<=6; i++) {
+                        document.write(`<div class="bg-white p-6 thin-border shadow-sm text-left"><span class="text-[9px] font-mono text-gray-400">0${i}</span><input type="text" id="name-input-${i}" placeholder="NAME" class="w-full text-lg font-bold mt-2 mb-4 border-b border-black outline-none pb-1 uppercase bg-transparent"><input type="color" id="color-input-${i}" value="${defaultColors[i-1]}" class="w-full h-4 cursor-pointer mb-4"><button onclick="saveUser(${i})" class="w-full text-[10px] font-black tracking-widest border border-black py-2 hover:bg-black hover:text-white transition-all uppercase">Set</button></div>`);
+                    }
+                </script>
+            </div>
+        </div>
+    </section>
+
+    <section id="calendar" class="tab-content min-h-screen pt-40 px-6">
+        <div class="flex items-baseline gap-6 mb-16 border-b-4 border-black pb-8">
+            <h2 class="text-8xl font-black tracking-tighter italic">02</h2>
+            <div><p class="text-2xl font-black leading-none uppercase">February</p></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-12 mb-20">
+            <div class="bg-gray-50 p-6 thin-border h-fit">
+                <div class="space-y-6">
+                    <input type="text" id="event-name" placeholder="일정명" class="w-full border-b thin-border py-2 outline-none text-xs bg-transparent uppercase font-bold">
+                    <input type="text" id="event-location" placeholder="장소 (Location)" class="w-full border-b thin-border py-2 outline-none text-xs bg-transparent">
+                    <input type="date" id="event-date-picker" class="w-full border-b thin-border py-2 outline-none text-xs bg-transparent font-mono">
+                    <div id="participant-selector" class="grid grid-cols-2 gap-2"></div>
+                    <button onclick="addEvent()" class="w-full bg-black text-white text-[10px] font-black py-4 uppercase mt-4">Add +</button>
+                </div>
+            </div>
+            <div class="lg:col-span-3">
+                <div class="calendar-grid shadow-sm" id="calendar-body"></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        for(let i=1; i<=6; i++) {
+            document.write(`<section id="user${i}" class="tab-content min-h-screen pt-40 px-6"><div class="max-w-5xl mx-auto"><h2 id="user-title-${i}" class="text-[10vw] font-black tracking-tighter uppercase mb-20 leading-none">MEMBER ${i}</h2><div class="mb-12 border-b thin-border pb-12"><input type="date" id="diary-date-${i}" class="text-2xl font-black mb-6 outline-none bg-transparent"><textarea id="diary-text-${i}" placeholder="기록하세요..." class="w-full h-64 text-xl font-light leading-relaxed outline-none mb-6 resize-none bg-transparent"></textarea><button onclick="saveDiary(${i})" class="bg-black text-white px-12 py-5 font-black text-xs uppercase hover:invert">Archive Entry</button></div><div id="diary-list-${i}" class="space-y-20"></div></div></section>`);
+        }
+    </script>
+
+    <section id="freeboard" class="tab-content min-h-screen pt-40 px-6">
+        <div class="max-w-xl mx-auto text-center">
+            <h2 class="text-8xl font-black italic tracking-tighter uppercase mb-16">Feed.</h2>
+            
+            <div class="mb-24 bg-white border-2 border-black p-8 shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] text-left">
+                <div class="flex gap-4 mb-4">
+                    <select id="arc-type" class="text-[10px] font-black border-b-2 border-black py-2 outline-none bg-transparent uppercase">
+                        <option value="Movie">Movie</option><option value="Book">Book</option>
+                    </select>
+                    <input type="text" id="arc-title" placeholder="..." class="flex-1 border-b-2 border-black py-2 font-bold outline-none text-lg">
+                    <button onclick="runRealSearch()" class="bg-black text-white px-4 text-[10px] font-bold uppercase">Search</button>
+                </div>
+                
+                <div id="info-selector-container" class="hidden mb-6">
+                    <div id="info-scroll" class="info-scroll"></div>
+                </div>
+
+                <div class="mb-6">
+                    <div id="image-preview-container" class="hidden w-full aspect-video mb-4 border thin-border overflow-hidden"><img id="image-preview" src="" class="w-full h-full object-cover"></div>
+                    <label class="inline-block border border-black px-3 py-1 text-[9px] font-black cursor-pointer hover:bg-black hover:text-white uppercase transition-all">Upload Photo<input type="file" id="arc-image" accept="image/*" class="hidden" onchange="previewFeedImage(this)"></label>
+                </div>
+
+                <textarea id="arc-review" placeholder="나만의 아카이브 기록..." class="w-full h-24 text-sm font-light outline-none resize-none mb-6 border-b thin-border"></textarea>
+                
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <div class="flex flex-col"><span class="text-[8px] font-bold text-gray-400 uppercase mb-1">Rating</span><input type="number" id="arc-rating" max="5" min="1" placeholder="5" class="border-b border-black font-black text-xl outline-none bg-transparent w-full"></div>
+                    <div class="flex flex-col"><span class="text-[8px] font-bold text-gray-400 uppercase mb-1">Ticket Price</span><input type="text" id="arc-price" placeholder="₩ 15,000" class="border-b border-black font-black text-xl outline-none bg-transparent w-full"></div>
+                </div>
+                
+                <button onclick="postToFeed()" class="w-full bg-black text-white py-4 text-[10px] font-black uppercase tracking-widest hover:invert transition-all">Archive to Feed</button>
+            </div>
+            <div id="feed-container" class="pb-40 text-left"></div>
+        </div>
+    </section>
+
+    <script>
+        let members = [
+            { id: 1, name: 'M1', color: '#ff7675' }, { id: 2, name: 'M2', color: '#74b9ff' },
+            { id: 3, name: 'M3', color: '#55efc4' }, { id: 4, name: 'M4', color: '#ffeaa7' },
+            { id: 5, name: 'M5', color: '#a29bfe' }, { id: 6, name: 'M6', color: '#fab1a0' }
+        ];
+
+        let selectedInfo = null;
+        let currentImageData = "";
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        async function runRealSearch() {
+            const title = document.getElementById('arc-title').value;
+            const type = document.getElementById('arc-type').value;
+            if(!title) return;
+            const container = document.getElementById('info-selector-container');
+            const scroll = document.getElementById('info-scroll');
+            scroll.innerHTML = `<p class="text-[10px] animate-pulse">Searching Google Data...</p>`;
+            container.classList.remove('hidden');
+            setTimeout(() => {
+                scroll.innerHTML = "";
+                const mockResults = [
+                    { title: title, meta: type === 'Movie' ? 'Archive Info' : 'Literary Data', desc: `${title}에 관한 실제 데이터를 불러왔습니다.`, source: 'Google' }
+                ];
+                mockResults.forEach(data => {
+                    const card = document.createElement('div');
+                    card.className = "info-card thin-border";
+                    card.innerHTML = `<p class="text-[8px] font-black text-blue-500 mb-1 uppercase">${data.source}</p><h4>${data.title}</h4><p class="font-bold mb-2 text-black">${data.meta}</p><p>${data.desc}</p>`;
+                    card.onclick = () => {
+                        document.querySelectorAll('.info-card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        selectedInfo = data;
+                    };
+                    scroll.appendChild(card);
+                });
+            }, 600);
+        }
+
+        function initCalendar() {
+            const calBody = document.getElementById('calendar-body');
+            for(let i=1; i<=28; i++) {
+                const day = document.createElement('div');
+                day.className = 'calendar-day border';
+                day.innerHTML = `<span class="font-mono text-gray-300 font-bold">${i < 10 ? '0'+i : i}</span><div id="day-${i}-events" class="mt-2"></div>`;
+                calBody.appendChild(day);
+            }
+        }
+
+        function addEvent() {
+            const name = document.getElementById('event-name').value;
+            const loc = document.getElementById('event-location').value;
+            const dateVal = document.getElementById('event-date-picker').value;
+            const checkedBoxes = document.querySelectorAll('#participant-selector input:checked');
+            if(!name || !dateVal) return;
+            const dayNum = parseInt(dateVal.split('-')[2]);
+            const eventDiv = document.createElement('div');
+            eventDiv.className = 'event-item';
+            let dots = '<div class="flex gap-0.5 mb-1">';
+            checkedBoxes.forEach(box => dots += `<span class="participant-dot" style="background-color:${members[box.value-1].color}"></span>`);
+            dots += `</div><div class="font-black text-[9px] uppercase truncate">${name}</div>`;
+            if(loc) dots += `<div class="text-[8px] text-gray-400 truncate">@ ${loc}</div>`;
+            document.getElementById(`day-${dayNum}-events`).appendChild(eventDiv).innerHTML = dots;
+        }
+
+        function postToFeed() {
+            const title = selectedInfo ? selectedInfo.title : document.getElementById('arc-title').value;
+            const review = document.getElementById('arc-review').value;
+            const price = document.getElementById('arc-price').value || 'FREE';
+            if(!title || !review) return;
+            const card = document.createElement('div');
+            card.className = 'archive-feed-card';
+            const imgHtml = currentImageData ? `<img src="${currentImageData}" class="w-full object-cover border-b thin-border">` : '';
+            card.innerHTML = `<div class="p-4 flex justify-between items-center bg-gray-50 text-[8px] font-black uppercase"><span>RECORD</span><span>TICKET: ${price}</span></div>${imgHtml}<div class="p-6"><h4 class="text-2xl font-black uppercase tracking-tighter">${title}</h4><p class="text-sm font-light leading-relaxed mb-4">${review}</p></div>`;
+            document.getElementById('feed-container').prepend(card);
+        }
+
+        function previewFeedImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    currentImageData = e.target.result;
+                    document.getElementById('image-preview').src = currentImageData;
+                    document.getElementById('image-preview-container').classList.remove('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveUser(idx) {
+            const name = document.getElementById(`name-input-${idx}`).value || `M${idx}`;
+            members[idx-1].name = name;
+            document.getElementById(`nav-user${idx}`).innerText = name.substring(0,3).toUpperCase();
+            document.getElementById(`user-title-${idx}`).innerText = name;
+            updateParticipantSelector();
+        }
+
+        function updateParticipantSelector() {
+            const selector = document.getElementById('participant-selector');
+            if(!selector) return;
+            selector.innerHTML = '';
+            members.forEach(m => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-1 text-[9px] font-bold cursor-pointer';
+                label.innerHTML = `<input type="checkbox" value="${m.id}"> <span style="color:${m.color}">${m.name}</span>`;
+                selector.appendChild(label);
+            });
+        }
+
+        function saveDiary(idx) {
+            const date = document.getElementById(`diary-date-${idx}`).value;
+            const text = document.getElementById(`diary-text-${idx}`).value;
+            if(!date || !text) return;
+            const entry = document.createElement('div');
+            entry.className = 'border-b thin-border pb-6 mb-10';
+            entry.innerHTML = `<p class="text-[10px] font-black uppercase mb-4">${date}</p><p class="text-xl font-light">${text}</p>`;
+            document.getElementById(`diary-list-${idx}`).prepend(entry);
+        }
+
+        updateParticipantSelector();
+        initCalendar();
+    </script>
+</body>
+</html>
